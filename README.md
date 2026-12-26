@@ -1,6 +1,6 @@
 # ForkGauge
 
-[简体中文](README.zh-CN.md) · [Reproduction protocol](docs/protocol.md)
+[简体中文](README.zh-CN.md) · [Reproduction protocol](docs/protocol.md) · [Related projects (中文)](docs/toolbox.md)
 
 **When does a fresh thread cost more than continuing?** Give ForkGauge a small task graph and a range of assumptions about context reuse. It computes the points where the preferred schedule changes, shows the decisions a handoff must preserve, and can check paired results for counterexamples.
 
@@ -26,6 +26,8 @@ Add `--zh` for Chinese or `--json` for machine-readable output. All included dat
 | Can we trust the pooled comparison? | `replay` | One retry included. Removing the first pair reverses the result. |
 
 The benchmark runs small deterministic operations. It measures no LLM behavior. The plan optimizes a documented family of schedules. It does not launch agents, compress a thread or change the workspace.
+
+**How much does the extra search help?** In six of nine comparable fixtures a fixed policy already ties it. The three partial improvements share one two-step task. [See the baseline comparison and limits](docs/evidence.md).
 
 ## Check one session
 

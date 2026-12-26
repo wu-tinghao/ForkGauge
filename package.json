@@ -1,0 +1,15 @@
+{
+  "name": "forkgauge",
+  "version": "0.2.0-alpha.1",
+  "description": "Local evidence for deciding when to continue, compact, hand off or split coding work.",
+  "private": true,
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": { "node": ">=22" },
+  "bin": { "forkgauge": "./cli.mjs" },
+  "scripts": {
+    "test": "node --test",
+    "demo": "node cli.mjs demo"
+  },
+  "files": ["cli.mjs", "usage.mjs", "src", "examples", "docs", "README.zh-CN.md"]
+}

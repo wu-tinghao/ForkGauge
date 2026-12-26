@@ -4,8 +4,12 @@ import { demoLines } from './src/demo.mjs'
 import { InputError, sessionLines, readDocument } from './src/input.mjs'
 import { reconcileRanges, renderLedger } from './src/ledger.mjs'
 import { replay, renderReplay } from './src/replay.mjs'
+import { solve } from './src/solver.mjs'
+import { renderPlan } from './src/plan-view.mjs'
+import { benchmark, renderBenchmark } from './src/benchmark.mjs'
 
 const commands = new Map([
+  ['plan', [solve, renderPlan]],
   ['ledger', [reconcileRanges, renderLedger]],
   ['replay', [replay, renderReplay]]
 ])
@@ -14,9 +18,11 @@ const help = (lang) => [
   'ForkGauge  /  ' + (lang === 'zh' ? '离线分析，不调用模型' : 'Offline, no model calls'),
   '',
   '  node cli.mjs demo [--zh] [--json]',
+  '  node cli.mjs bench [--zh] [--json]',
   '  node cli.mjs doctor <session.jsonl> [--through N] [--zh] [--json]',
   '  node cli.mjs ledger <ranges.json> [--zh] [--json]',
   '  node cli.mjs replay <experiment.json> [--zh] [--json]',
+  '  node cli.mjs plan <workflow.json> [--zh] [--json]',
   '',
   lang === 'zh' ? '在会话对应项目目录中运行 doctor。文件需由你明确选择。'
     : 'Run doctor from the project recorded in the selected session.'
@@ -48,6 +54,12 @@ async function main(args) {
   const lang = options?.lang ?? (args.includes('--zh') ? 'zh' : 'en')
   if (options && (options.help || (!options.command && !options.json))) return console.log(help(lang))
   const { command, filename, json } = options ?? {}
+  if (command === 'bench' && !filename) {
+    const report = benchmark()
+    console.log(json ? JSON.stringify(report, null, 2) : renderBenchmark(report, lang))
+    if (!report.ok) process.exitCode = 1
+    return
+  }
   if (commands.has(command) && filename?.endsWith('.json')) {
     const [execute, render] = commands.get(command)
     const report = execute(await readDocument(filename))

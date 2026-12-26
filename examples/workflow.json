@@ -1,0 +1,98 @@
+{
+  "schema": "forkgauge.flow/1",
+  "resources": {
+    "contract": {
+      "kind": "decision",
+      "tokens": 250
+    },
+    "module": {
+      "kind": "file",
+      "tokens": 900
+    },
+    "fixture": {
+      "kind": "file",
+      "tokens": 600
+    },
+    "results": {
+      "kind": "file",
+      "tokens": 350
+    }
+  },
+  "initial": [
+    "contract",
+    "module"
+  ],
+  "history": 11000,
+  "window": 24000,
+  "packet_limit": 1400,
+  "cache_weight": [
+    0,
+    1000
+  ],
+  "slots": 2,
+  "fees": {
+    "compact": {
+      "tokens": 720,
+      "time": 2
+    },
+    "handoff": {
+      "tokens": 420,
+      "time": 5
+    },
+    "merge": {
+      "tokens": 600,
+      "time": 3
+    }
+  },
+  "tasks": [
+    {
+      "id": "implement",
+      "after": [],
+      "read": [
+        "contract",
+        "module"
+      ],
+      "write": [
+        "module"
+      ],
+      "prompt": 650,
+      "output": 500,
+      "time": 9,
+      "local": null
+    },
+    {
+      "id": "fixtures",
+      "after": [],
+      "read": [
+        "contract",
+        "fixture"
+      ],
+      "write": [
+        "fixture"
+      ],
+      "prompt": 320,
+      "output": 280,
+      "time": 6,
+      "local": null
+    },
+    {
+      "id": "verify",
+      "after": [
+        "implement",
+        "fixtures"
+      ],
+      "read": [
+        "module",
+        "fixture",
+        "contract"
+      ],
+      "write": [
+        "results"
+      ],
+      "prompt": 400,
+      "output": 160,
+      "time": 4,
+      "local": null
+    }
+  ]
+}

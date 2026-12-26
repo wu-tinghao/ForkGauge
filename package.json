@@ -9,7 +9,8 @@
   "bin": { "forkgauge": "./cli.mjs" },
   "scripts": {
     "test": "node --test",
-    "demo": "node cli.mjs demo"
+    "demo": "node cli.mjs demo",
+    "bench": "node cli.mjs bench"
   },
   "files": ["cli.mjs", "usage.mjs", "src", "examples", "docs", "README.zh-CN.md"]
 }

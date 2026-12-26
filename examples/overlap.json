@@ -1,0 +1,45 @@
+{
+  "schema": "forkgauge.ranges/1",
+  "ranges": [
+    {
+      "source": "one",
+      "start": 1,
+      "end": 2,
+      "complete": true,
+      "requests": [
+        {
+          "line": 1,
+          "id": "one-1",
+          "tokens": 10,
+          "status": "verified"
+        },
+        {
+          "line": 2,
+          "id": "one-2",
+          "tokens": 15,
+          "status": "verified"
+        }
+      ]
+    },
+    {
+      "source": "one",
+      "start": 2,
+      "end": 3,
+      "complete": true,
+      "requests": [
+        {
+          "line": 2,
+          "id": "one-2",
+          "tokens": 15,
+          "status": "verified"
+        },
+        {
+          "line": 3,
+          "id": "one-3",
+          "tokens": 7,
+          "status": "verified"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,289 @@
+{
+  "schema": "forkgauge.experiment/1",
+  "provenance": "synthetic",
+  "baseline": "continue",
+  "candidate": "handoff",
+  "pairs": [
+    {
+      "baseline": {
+        "controls": {
+          "task": "case-0",
+          "snapshot": "start-0",
+          "model": "fixed",
+          "effort": "medium",
+          "settings": "v1",
+          "environment": "lab",
+          "stop": "first-pass",
+          "checks": [
+            "tests",
+            "review"
+          ],
+          "budget_tokens": 2500
+        },
+        "closed": true,
+        "attempts": [
+          {
+            "elapsed_ms": 3000,
+            "results": {
+              "tests": true,
+              "review": true
+            },
+            "ranges": [
+              {
+                "source": "case-0-first-0",
+                "start": 1,
+                "end": 1,
+                "complete": true,
+                "requests": [
+                  {
+                    "line": 1,
+                    "id": "case-0-first-0-1",
+                    "tokens": 1000,
+                    "status": "verified"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "candidate": {
+        "controls": {
+          "task": "case-0",
+          "snapshot": "start-0",
+          "model": "fixed",
+          "effort": "medium",
+          "settings": "v1",
+          "environment": "lab",
+          "stop": "first-pass",
+          "checks": [
+            "tests",
+            "review"
+          ],
+          "budget_tokens": 2500
+        },
+        "closed": true,
+        "attempts": [
+          {
+            "elapsed_ms": 1950,
+            "results": {
+              "tests": true,
+              "review": true
+            },
+            "ranges": [
+              {
+                "source": "case-0-second-0",
+                "start": 1,
+                "end": 1,
+                "complete": true,
+                "requests": [
+                  {
+                    "line": 1,
+                    "id": "case-0-second-0-1",
+                    "tokens": 650,
+                    "status": "verified"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "baseline": {
+        "controls": {
+          "task": "case-1",
+          "snapshot": "start-1",
+          "model": "fixed",
+          "effort": "medium",
+          "settings": "v1",
+          "environment": "lab",
+          "stop": "first-pass",
+          "checks": [
+            "tests",
+            "review"
+          ],
+          "budget_tokens": 2500
+        },
+        "closed": true,
+        "attempts": [
+          {
+            "elapsed_ms": 2640,
+            "results": {
+              "tests": true,
+              "review": true
+            },
+            "ranges": [
+              {
+                "source": "case-1-first-0",
+                "start": 1,
+                "end": 1,
+                "complete": true,
+                "requests": [
+                  {
+                    "line": 1,
+                    "id": "case-1-first-0-1",
+                    "tokens": 880,
+                    "status": "verified"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "candidate": {
+        "controls": {
+          "task": "case-1",
+          "snapshot": "start-1",
+          "model": "fixed",
+          "effort": "medium",
+          "settings": "v1",
+          "environment": "lab",
+          "stop": "first-pass",
+          "checks": [
+            "tests",
+            "review"
+          ],
+          "budget_tokens": 2500
+        },
+        "closed": true,
+        "attempts": [
+          {
+            "elapsed_ms": 1830,
+            "results": {
+              "tests": true,
+              "review": false
+            },
+            "ranges": [
+              {
+                "source": "case-1-second-0",
+                "start": 1,
+                "end": 1,
+                "complete": true,
+                "requests": [
+                  {
+                    "line": 1,
+                    "id": "case-1-second-0-1",
+                    "tokens": 610,
+                    "status": "verified"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "elapsed_ms": 1170,
+            "results": {
+              "tests": true,
+              "review": true
+            },
+            "ranges": [
+              {
+                "source": "case-1-second-1",
+                "start": 1,
+                "end": 1,
+                "complete": true,
+                "requests": [
+                  {
+                    "line": 1,
+                    "id": "case-1-second-1-1",
+                    "tokens": 390,
+                    "status": "verified"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "baseline": {
+        "controls": {
+          "task": "case-2",
+          "snapshot": "start-2",
+          "model": "fixed",
+          "effort": "medium",
+          "settings": "v1",
+          "environment": "lab",
+          "stop": "first-pass",
+          "checks": [
+            "tests",
+            "review"
+          ],
+          "budget_tokens": 2500
+        },
+        "closed": true,
+        "attempts": [
+          {
+            "elapsed_ms": 2100,
+            "results": {
+              "tests": true,
+              "review": true
+            },
+            "ranges": [
+              {
+                "source": "case-2-first-0",
+                "start": 1,
+                "end": 1,
+                "complete": true,
+                "requests": [
+                  {
+                    "line": 1,
+                    "id": "case-2-first-0-1",
+                    "tokens": 700,
+                    "status": "verified"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "candidate": {
+        "controls": {
+          "task": "case-2",
+          "snapshot": "start-2",
+          "model": "fixed",
+          "effort": "medium",
+          "settings": "v1",
+          "environment": "lab",
+          "stop": "first-pass",
+          "checks": [
+            "tests",
+            "review"
+          ],
+          "budget_tokens": 2500
+        },
+        "closed": true,
+        "attempts": [
+          {
+            "elapsed_ms": 2100,
+            "results": {
+              "tests": true,
+              "review": true
+            },
+            "ranges": [
+              {
+                "source": "case-2-second-0",
+                "start": 1,
+                "end": 1,
+                "complete": true,
+                "requests": [
+                  {
+                    "line": 1,
+                    "id": "case-2-second-0-1",
+                    "tokens": 700,
+                    "status": "verified"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

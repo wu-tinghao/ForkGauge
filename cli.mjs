@@ -1,13 +1,22 @@
 #!/usr/bin/env node
 import { diagnose, renderDoctor } from './src/doctor.mjs'
 import { demoLines } from './src/demo.mjs'
-import { InputError, sessionLines } from './src/input.mjs'
+import { InputError, sessionLines, readDocument } from './src/input.mjs'
+import { reconcileRanges, renderLedger } from './src/ledger.mjs'
+import { replay, renderReplay } from './src/replay.mjs'
+
+const commands = new Map([
+  ['ledger', [reconcileRanges, renderLedger]],
+  ['replay', [replay, renderReplay]]
+])
 
 const help = (lang) => [
   'ForkGauge  /  ' + (lang === 'zh' ? '离线分析，不调用模型' : 'Offline, no model calls'),
   '',
   '  node cli.mjs demo [--zh] [--json]',
   '  node cli.mjs doctor <session.jsonl> [--through N] [--zh] [--json]',
+  '  node cli.mjs ledger <ranges.json> [--zh] [--json]',
+  '  node cli.mjs replay <experiment.json> [--zh] [--json]',
   '',
   lang === 'zh' ? '在会话对应项目目录中运行 doctor。文件需由你明确选择。'
     : 'Run doctor from the project recorded in the selected session.'
@@ -39,6 +48,12 @@ async function main(args) {
   const lang = options?.lang ?? (args.includes('--zh') ? 'zh' : 'en')
   if (options && (options.help || (!options.command && !options.json))) return console.log(help(lang))
   const { command, filename, json } = options ?? {}
+  if (commands.has(command) && filename?.endsWith('.json')) {
+    const [execute, render] = commands.get(command)
+    const report = execute(await readDocument(filename))
+    console.log(json ? JSON.stringify(report, null, 2) : render(report, lang))
+    return
+  }
   if ((command === 'demo' && !filename) || (command === 'doctor' && filename?.endsWith('.jsonl'))) {
     const demo = command === 'demo'
     const report = await diagnose(demo ? demoLines() : sessionLines(filename), options)

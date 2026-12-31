@@ -216,7 +216,70 @@ function quota(limits, line) {
   return primary == null && secondary == null && credits == null ? null : { line, primary, secondary, credits }
 }
 
-export async function analyze(lines, through = Infinity, environment = { paths: nativePath, cwd: process.cwd() }) {
+function difference(source, index, first = index) {
+  const point = source.snapshots[index]
+  const before = source.snapshots[first - 1]
+  return Object.fromEntries(fields.map(key => [key, point[key] == null || (before && before[key] == null)
+    ? null : point[key] - (before?.[key] ?? 0)]))
+}
+
+function matchingRound(record, count, start) {
+  const length = record.points.length - start.records
+  if (!length || length !== count.points.length - start.counts ||
+      record.issues.length !== start.recordIssues || count.issues.length !== start.countIssues) return null
+  for (let index = 0; index < length; index++) {
+    const left = difference(record, start.records + index)
+    const right = difference(count, start.counts + index)
+    if (disagree(left, right) || invalid(left, left) || invalid(right, right)) return null
+  }
+  const prior = record.snapshots[start.records - 1]?.total_tokens ?? 0
+  const last = record.points.at(-1).input
+  return { from: start.line, requests: length, tokens: record.total.total_tokens - prior,
+    input: last !== null && last === count.points.at(-1).input ? last : null }
+}
+
+function taskProgress() {
+  const active = new Set()
+  const ended = new Map()
+  let started = 0, completed = 0, aborted = 0, collaborationHits = 0
+  let duration = 0, timed = 0, uncertain = false
+  function observe(event) {
+    const payload = event?.payload
+    if (!payload) return
+    if (event.type === 'response_item' && ['function_call', 'custom_tool_call'].includes(payload.type) &&
+        ['spawn_agent', 'multi_agent_v1__spawn_agent', 'multi_agent_v1.spawn_agent'].includes(payload.name)) collaborationHits++
+    if (event.type !== 'event_msg') return
+    if (payload.type === 'collab_agent_spawn_end') collaborationHits++
+    if (!['task_started', 'task_complete', 'turn_aborted'].includes(payload.type)) return
+    const id = typeof payload.turn_id === 'string' && payload.turn_id ? payload.turn_id : null
+    if (id && ended.has(id)) {
+      if (ended.get(id) !== payload.type) uncertain = true
+      return
+    }
+    if (payload.type === 'task_started') {
+      if (!active.has(id)) { active.add(id); started++ }
+      else if (!id) uncertain = true
+      return
+    }
+    let current = id
+    if (!active.has(id) && active.size === 1 && (!id || active.has(null))) {
+      current = active.values().next().value
+    }
+    if (!active.delete(current)) { uncertain = true; return }
+    if (id || current) ended.set(id ?? current, payload.type)
+    if (payload.type === 'turn_aborted') { aborted++; return }
+    completed++
+    if (valid(payload.duration_ms) && valid(duration + payload.duration_ms)) {
+      duration += payload.duration_ms
+      timed++
+    }
+  }
+  const snapshot = () => ({ started, completed, aborted, open: active.size, uncertain, collaborationHits,
+    meanDurationMs: !uncertain && completed > 0 && timed === completed ? Math.round(duration / completed) : null })
+  return { observe, snapshot }
+}
+
+export function createAnalysis(environment = { paths: nativePath, cwd: process.cwd() }) {
   const records = meter()
   const counts = meter()
   const reading = reads(environment)
@@ -227,8 +290,15 @@ export async function analyze(lines, through = Infinity, environment = { paths: 
   let limits = null
   let sessionId = null
   let inherited = false
-  let openTask = false
-  for await (const text of lines) {
+  const progress = taskProgress()
+  let start = null
+  let peakRound = null, checkedRounds = 0
+  function checkedRound(record, count, tasks) {
+    if (!start || start.ambiguous || inherited || tasks.uncertain ||
+      malformed.length !== start.malformed || compactions.length !== start.compactions) return null
+    return matchingRound(record, count, start)
+  }
+  function push(text) {
     line++
     let event
     try { event = JSON.parse(text.replace(/^\uFEFF/, '')) } catch { event = null }
@@ -238,21 +308,51 @@ export async function analyze(lines, through = Infinity, environment = { paths: 
       throw Error('session_meta missing or project mismatch')
     if (line > 1 && event?.type === 'session_meta') throw Error('multiple sessions')
     environment.inspector?.observe(event, line)
+    progress.observe(event)
+    if (event?.type === 'event_msg' && payload?.type === 'task_started') {
+      const record = records.snapshot(), count = counts.snapshot()
+      const state = progress.snapshot()
+      if (!start || start.started !== state.started) {
+        start = { line, started: state.started, turn: payload.turn_id, records: record.points.length,
+          counts: count.points.length, recordIssues: record.issues.length, countIssues: count.issues.length,
+          malformed: malformed.length, compactions: compactions.length, ambiguous: state.open !== 1 }
+      }
+    }
+    if (event?.type === 'event_msg' && payload?.type === 'task_complete' && start && !start.closed) {
+      const tasks = progress.snapshot()
+      if (!tasks.open) {
+        start.closed = true
+        const round = checkedRound(records.snapshot(), counts.snapshot(), tasks)
+        if (round) {
+          checkedRounds++
+          if (environment.onRound) {
+            const left = difference(records.snapshot(), start.records + round.requests - 1, start.records)
+            const right = difference(counts.snapshot(), start.counts + round.requests - 1, start.counts)
+            const agreed = key => left[key] === right[key] ? left[key] : null
+            environment.onRound({ from: start.line, to: line, turn: start.started, requests: round.requests,
+              total: round.tokens, duration_ms: number(payload.duration_ms), input: agreed('input_tokens'),
+              output: agreed('output_tokens'), cached: agreed('cached_input_tokens') })
+          }
+          if (!peakRound || round.tokens > peakRound.tokens) {
+            peakRound = { ...round, to: line, turn: start.started, durationMs: number(payload.duration_ms) }
+          }
+        }
+      }
+    }
+    if (event?.type === 'event_msg' && payload?.type === 'turn_aborted' && start) start.ambiguous = true
     if (line === 1) {
       sessionId = payload.id ?? payload.session_id ?? payload.thread_id
       inherited = Boolean(payload.forked_from_id || payload.forked_from || payload.parent_thread_id ||
         payload.source?.subagent?.thread_spawn?.parent_thread_id)
-    } else if (event?.type === 'event_msg' && payload?.type === 'task_started') {
-      openTask = true
-    } else if (event?.type === 'event_msg' && ['task_complete', 'turn_aborted'].includes(payload?.type)) {
-      openTask = false
     } else if (event?.type === 'token_usage_record') {
+      if (start?.turn && payload?.turn_id && payload.turn_id !== start.turn) start.ambiguous = true
       if (payload?.thread_id) {
         sessionId ??= payload.thread_id
         if (payload.thread_id !== sessionId) inherited = true
       }
       records.observe(payload?.thread_token_usage, payload?.usage, payload?.response_id, line, event.timestamp)
     } else if (event?.type === 'event_msg' && payload?.type === 'token_count') {
+      if (start?.turn && payload?.turn_id && payload.turn_id !== start.turn) start.ambiguous = true
       const info = payload.info
       const identity = payload.response_id ?? (info?.total_token_usage == null && valid(event.ordinal) ? `ordinal:${event.ordinal}` : null)
       counts.observe(info?.total_token_usage, info?.last_token_usage, identity, line, event.timestamp)
@@ -263,42 +363,67 @@ export async function analyze(lines, through = Infinity, environment = { paths: 
     } else if (event?.type === 'compacted' || (event?.type === 'event_msg' && payload?.type === 'context_compacted')) {
       compactions.push(line)
     }
-    if (line === through) break
+    return line
   }
-  if (!line || (through !== Infinity && line < through)) throw Error('empty or short session')
-  const record = records.snapshot()
-  const count = counts.snapshot()
-  const scope = through === Infinity ? 'observed' : 'prefix'
-  const { selected, source, tokens: total, measurement } = reconcile(record, count, inherited,
-    malformed.length > 0 || openTask, scope)
-  const input = total?.input_tokens
-  const cached = total?.cached_input_tokens
-  const points = source ? selected.points : []
-  const trend = points.filter(point => point.input != null)
-  const diagnostics = []
-  const readingReport = reading.snapshot()
-  if (!total || fields.some(key => total[key] == null)) diagnostics.push('用量字段不完整，未知值不按零处理')
-  if (measurement.status === 'conflict') diagnostics.push('计量证据冲突，请分别核对两源快照及响应标识')
-  if (measurement.status === 'incomplete') diagnostics.push('事件缺失、双源覆盖不同或记录不完整，观察值仅供核查')
-  if (measurement.status === 'inherited') diagnostics.push('检测到分叉或其他线程记录，当前会话净用量未知')
-  if (measurement.status === 'discontinuous') diagnostics.push('累计回退或重放，相关来源仅保留断点前的计量')
-  if (measurement.status === 'single_source') diagnostics.push('只有一个可用来源，缺少独立对账')
-  if (openTask) diagnostics.push('截止行仍有任务在进行，可能缺尾')
-  if (trend.length > 1 && trend.at(-1).input > trend[0].input)
-    diagnostics.push('末次输入高于首次；结合缓存及压缩标记核查，不能据此判定应换会话')
-  if (readingReport.repeats.length) diagnostics.push('同范围读取尝试重复，先检查中间修改及复核需要')
-  return {
-    lines: line, malformed, source, measurement,
-    sources: { records: record.events, counts: count.events, record_total: record.total?.total_tokens ?? null,
-      count_total: count.total?.total_tokens ?? null,
-      other_issues: selected === record ? count.issues : record.issues },
-    tokens: total, duplicates: selected.duplicates, issues: selected.issues,
-    uncached_input: cached == null ? null : input - cached,
-    cache_fraction: input && cached != null ? cached / input : null,
-    estimated_cost: null, quota_snapshot: limits,
-    context: { window, compaction_markers: compactions, points },
-    reads: readingReport, diagnostics
+  function snapshot(through = Infinity, pending = false) {
+    if (!line || (through !== Infinity && line < through)) throw Error('empty or short session')
+    const tasks = progress.snapshot()
+    const openTask = tasks.open > 0
+    const record = records.snapshot()
+    const count = counts.snapshot()
+    const scope = through === Infinity ? 'observed' : 'prefix'
+    const checked = reconcile(record, count, inherited, malformed.length > 0 || pending, scope)
+    const { selected, source, measurement } = checked
+    const provisional = openTask && measurement.status === 'verified' ? checked.tokens.total_tokens : null
+    if (openTask && checked.tokens) {
+      measurement.status = 'incomplete'
+      measurement.partial_fields = true
+    }
+    const total = openTask ? null : checked.tokens
+    const eligible = !pending && !tasks.uncertain && !inherited && measurement.status !== 'discontinuous'
+    const round = eligible ? checkedRound(record, count, tasks) : null
+    const anomaly = record.points.find((point, index) => count.points[index] &&
+      (point.cumulative !== count.points[index].cumulative || disagree(record.snapshots[index], count.snapshots[index])))
+    const nearby = anomaly && compactions.find(marker => Math.abs(marker - anomaly.line) <= 8)
+    const input = total?.input_tokens
+    const cached = total?.cached_input_tokens
+    const points = source ? selected.points : []
+    const trend = points.filter(point => point.input != null)
+    const diagnostics = []
+    const readingReport = reading.snapshot()
+    if (!total || fields.some(key => total[key] == null)) diagnostics.push('用量字段不完整，未知值不按零处理')
+    if (measurement.status === 'conflict') diagnostics.push('计量证据冲突，请分别核对两源快照及响应标识')
+    if (measurement.status === 'incomplete') diagnostics.push('事件缺失、双源覆盖不同或记录不完整，观察值仅供核查')
+    if (measurement.status === 'inherited') diagnostics.push('检测到分叉或其他线程记录，当前会话净用量未知')
+    if (measurement.status === 'discontinuous') diagnostics.push('累计回退或重放，相关来源仅保留断点前的计量')
+    if (measurement.status === 'single_source') diagnostics.push('只有一个可用来源，缺少独立对账')
+    if (openTask) diagnostics.push('截止行仍有任务在进行，可能缺尾')
+    if (trend.length > 1 && trend.at(-1).input > trend[0].input)
+      diagnostics.push('末次输入高于首次；结合缓存及压缩标记核查，不能据此判定应换会话')
+    if (readingReport.repeats.length) diagnostics.push('同范围读取尝试重复，先检查中间修改及复核需要')
+    return {
+      lines: line, malformed, source, measurement,
+      sources: { records: record.events, counts: count.events, record_total: record.total?.total_tokens ?? null,
+        count_total: count.total?.total_tokens ?? null,
+        other_issues: selected === record ? count.issues : record.issues },
+      tokens: total, duplicates: selected.duplicates, issues: selected.issues,
+      uncached_input: cached == null ? null : input - cached,
+      cache_fraction: input && cached != null ? cached / input : null,
+      estimated_cost: null, quota_snapshot: limits,
+      context: { window, compaction_markers: compactions, points },
+      reads: readingReport, diagnostics, open_task: openTask, tasks,
+      peak_round: eligible && peakRound ? { ...peakRound, checked: checkedRounds } : null,
+      provisional_total: provisional, round, divergence: anomaly ? { line: anomaly.line, nearby_marker: nearby ?? null } : null
+    }
   }
+  return { push, snapshot }
+}
+
+export async function analyze(lines, through = Infinity, environment = { paths: nativePath, cwd: process.cwd() }) {
+  const analysis = createAnalysis(environment)
+  for await (const text of lines) if (analysis.push(text) === through) break
+  return analysis.snapshot(through)
+
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

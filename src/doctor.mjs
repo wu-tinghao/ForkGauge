@@ -1,5 +1,5 @@
 import path from 'node:path'
-import { analyze } from '../usage.mjs'
+import { createAnalysis } from '../usage.mjs'
 import { createInspector } from './inspector.mjs'
 
 const copy = {
@@ -50,10 +50,20 @@ function contextSummary({ window, points, compaction_markers }) {
 }
 
 // Raw event values stay inside the two projections. No session, command or file identifier is serialized.
-export async function diagnose(lines, { through = Infinity, cwd = process.cwd(), paths = path, lang = 'en' } = {}) {
+export function createDoctor({ cwd = process.cwd(), paths = path, lang = 'en', onRound } = {}) {
   const inspector = createInspector()
-  const report = await analyze(lines, through, { paths, cwd, inspector })
-  const { coverage, repeats, failures, outputs } = inspector.finish()
+  const analysis = createAnalysis({ paths, cwd, inspector, onRound })
+  return { push: analysis.push,
+    snapshot: (through = Infinity, pending = false) => reportFor(analysis.snapshot(through, pending), inspector.finish(), lang) }
+}
+
+export async function diagnose(lines, { through = Infinity, ...options } = {}) {
+  const doctor = createDoctor(options)
+  for await (const text of lines) if (doctor.push(text) === through) break
+  return doctor.snapshot(through)
+}
+
+function reportFor(report, { coverage, repeats, failures, outputs }, lang) {
   const findings = [
     ...failures.sort((a, b) => b.attempts.length - a.attempts.length).map(e => finding('same-failure', e, lang)),
     ...repeats.sort((a, b) => b.bytes - a.bytes).map(e => finding('same-read', e, lang)),
@@ -64,7 +74,10 @@ export async function diagnose(lines, { through = Infinity, cwd = process.cwd(),
     measurement: report.measurement, tokens: report.tokens, uncached_input: report.uncached_input,
     cache_fraction: report.cache_fraction, estimated_cost: null, subscription_debit: null,
     issues: [...report.issues, ...report.sources.other_issues].sort((a, b) => a[0] - b[0]),
-    context: contextSummary(report.context), coverage, findings, estimated_savings: null
+    context: contextSummary(report.context), coverage, findings, estimated_savings: null,
+    open_task: report.open_task, tasks: report.tasks, provisional_total: report.provisional_total,
+    round: report.round, peak_round: report.peak_round, divergence: report.divergence,
+    observed_sources: { records: report.sources.record_total, counts: report.sources.count_total }
   }
 }
 

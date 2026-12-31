@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "status": "ok",
+  "exitCode": 0,
+  "command": "metrics",
+  "data": {
+    "errors": 0,
+    "inflatedOperations": 1,
+    "providers": [
+      {
+        "class": "exact-local",
+        "unit": "tokens",
+        "providerId": "rtk",
+        "operations": 1,
+        "saved": -35
+      }
+    ]
+  }
+}

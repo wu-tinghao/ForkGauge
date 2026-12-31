@@ -1,0 +1,16 @@
+{
+  "periodKey": "today",
+  "currency": "USD",
+  "unpricedModels": [],
+  "overview": {
+    "calls": 4,
+    "sessions": 1,
+    "cost": 0.018,
+    "tokens": {
+      "input": 600,
+      "cacheRead": 1200,
+      "cacheWrite": 0,
+      "output": 200
+    }
+  }
+}

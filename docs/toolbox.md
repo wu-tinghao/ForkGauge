@@ -1,6 +1,74 @@
 # AI 编程用量工具与可复现实验索引
 
-2026-12-26 核对。这里收集的是独立项目和研究资料。ForkGauge 没有内置、安装或运行这些工具。许可按各项目公开文件或仓库元数据记录，具体版本可能变化。统计输出、压缩输入和提高合格交付量是三个不同问题。
+2026-12-27 核对。工作台支持下表中的五种报告。五种报告的生成工具不随试用包分发。alpha.8 统一为一个 Windows x64 便携包，附带 Magpie 网关和 Node 运行时，启动时不开服务。
+
+## alpha.12 实现依据
+
+[多项目自动切换与核算](project.md)记录 CodexBar 按目录归属的索引方式与 Codex 上游的用户输入事件。一次核对全部已选目录的会话首行，按项目独立计量。后台写入、子代理和归档回放不触发切换。
+
+## alpha.11 实现依据
+
+[项目自动分析](project.md)记录 2026-12-28 核对的 ccusage、CodeBurn、Token Harness 源码与版本。按项目归属过滤，再按会话、请求和操作去重。与直接运行本机报表工具的全项目权限分开。
+
+## alpha.10 实现依据
+
+[Codex 额外输入与可验证的减量](overhead.md)记录 2026-12-28 核对的网关与 CLI 版本、上游请求构造、CLIProxyAPI、LiteLLM、RouteLLM、codex-replay 和 codex-trace 的相关实现、许可证及取舍。保留既有 Node、Magpie 和分词器版本，未引入额外模型。
+
+## alpha.9 实现依据
+
+沿用 alpha.8 已验证的 Magpie、Node、Ollama 和 LM Studio 版本及安装方式。本轮只核对下列增量。
+
+| 组件 | 用在哪里 | 复用与限制 |
+| --- | --- | --- |
+| [Windows App SDK 包定位](https://github.com/microsoft/WindowsAppSDK/blob/main/dev/Deployment/DeploymentManager.cpp) · [MIT](https://github.com/microsoft/WindowsAppSDK/blob/main/LICENSE) | [查询当前用户安装包](https://learn.microsoft.com/en-us/windows/win32/api/appmodel/nf-appmodel-getpackagesbypackagefamily)与[取得注册路径](https://learn.microsoft.com/en-us/windows/win32/api/appmodel/nf-appmodel-getpackagepathbyfullname) | 调用系统 API 获取指定发行方的官方 Windows 包路径。只在授权范围下发现程序，状态由官方 CLI 返回。未集成其他 OAuth、密钥读取或 App SDK 运行时。 |
+| [Ollama 模型类型](https://github.com/ollama/ollama/blob/main/api/types.go) · [MIT](https://github.com/ollama/ollama/blob/main/LICENSE) | [运行清单](https://docs.ollama.com/api/ps)与安装清单比对 | 只将同名且摘要一致的已安装候选标记为已加载。运行目录缺失或超时不新增候选。 |
+| [llama.cpp 服务端](https://github.com/ggml-org/llama.cpp/blob/fd36a77cf9f29abaabf0ab43dbd0667110077e15/tools/server/server-context.cpp#L6093-L6183) · [MIT](https://github.com/ggml-org/llama.cpp/blob/fd36a77cf9f29abaabf0ab43dbd0667110077e15/LICENSE) | [服务属性和 OpenAI 兼容目录](https://github.com/ggml-org/llama.cpp/blob/fd36a77cf9f29abaabf0ab43dbd0667110077e15/tools/server/README.md) | 单独允许后查 8080 的 GET /props 与 /v1/models。仅支持信息齐全的单候选。不记录路径、下载权重或启动服务。目录无法证明第三方服务内部行为。 |
+| [TextFieldParser 实现](https://github.com/dotnet/runtime/blob/v8.0.0/src/libraries/Microsoft.VisualBasic.Core/src/Microsoft/VisualBasic/FileIO/TextFieldParser.vb) · [MIT](https://github.com/dotnet/runtime/blob/v8.0.0/LICENSE.TXT) | CSV、TSV 解析复用 Windows .NET Framework 4.8 自带的 Microsoft.VisualBasic.FileIO | 对照公开实现，使用目标系统自带程序集。业务层限定表头、记录形状和输出上限，未引入电子表格引擎。 |
+| [gpt-tokenizer 4.1.2](https://github.com/niieani/gpt-tokenizer/blob/785c2695acbda31ae31ef8ab6343bcd7f1dde72f/src/GptEncoding.ts) · [MIT](https://github.com/niieani/gpt-tokenizer/blob/785c2695acbda31ae31ef8ab6343bcd7f1dde72f/LICENSE) | [发行包](https://registry.npmjs.org/gpt-tokenizer/4.1.2)中的 o200k_base 模块和许可，按 [OpenAI tiktoken](https://github.com/openai/tiktoken) 的对应编码复算旧正文 | 核对 npm SHA-512 完整性后，仅保留 ESM 入口所需的 23 个模块和许可，未运行安装脚本。随包 files.json 记录各文件 SHA-256。与手写估算相比可直接复用公开词表和分词逻辑。计数不涵盖服务封装。 |
+| [Magpie 的 Codex 请求适配](https://github.com/yetone/magpie/blob/v0.1.7651/internal/provider/codex_request.go#L636-L672) · [MIT](https://github.com/yetone/magpie/blob/v0.1.7651/LICENSE) | 同网关同名文本通道可另选预览，保留默认 Codex 路径 | 不更改基础指令、上游推理参数或账号配置。约 3,600 Token 是合成样本输入减去正文估算。只按实际回执比较，未确认切换后降幅。 |
+
+## alpha.8 自动处理
+
+明确的待办整理、逐行去重、删除空行和行数统计用本机规则完成。需要模型时，先按当前窗口的权限检查本机模型。只有本机未匹配且允许检查已有账号时，才检查已授权的 ChatGPT、官方 Codex 默认登录、已配置的内置网关和外部 Magpie 的本机默认端口 3425。记住的账号来源优先，找到候选即预览，确认后才发送。
+
+沿用本机官方 CLI 的 [Codex 登录状态检查](https://github.com/openai/codex/blob/main/codex-rs/cli/src/login.rs#L533-L579)（Apache-2.0）。执行 `codex login status` 只看退出码，丢弃标准输出和错误输出，避免展示账号信息。无需另装登录组件，不复用网页 Cookie，不代替用户登录。已登录仍需核对默认账号和模型权限。
+
+## alpha.8 本机接口匹配
+
+2026-12-27 定向核对 [Ollama 类型定义](https://github.com/ollama/ollama/blob/main/api/types.go)、[远程模型处理](https://github.com/ollama/ollama/blob/main/server/routes.go)、[OpenAI 兼容目录](https://github.com/ollama/ollama/blob/main/docs/openapi.yaml)和 [MIT 许可](https://github.com/ollama/ollama/blob/main/LICENSE)。另一端使用 [LM Studio v1 模型清单](https://lmstudio.ai/docs/developer/rest/list)和[兼容模型目录](https://lmstudio.ai/docs/developer/openai-compat/models)。对照 [LM Studio JS SDK 许可](https://github.com/lmstudio-ai/lmstudio-js/blob/main/LICENSE)。沿用 .NET HTTP 客户端做协议适配，不引入 SDK、服务、权重或额外进程。适用范围按接口字段判断，未验证实际用户的服务版本。仅回环合成端点完成回归，不能据此确认真实模型加载或推理速度。
+
+## alpha.8 独立网关
+
+- 手动登录复用同一 MIT 发行件的[管理接口](https://github.com/yetone/magpie/blob/v0.1.7651/internal/gui/providers.go#L5308-L5347)和 [ChatGPT 账号通道](https://github.com/yetone/magpie/blob/v0.1.7651/internal/provider/chatgpt_api.go#L972-L999)。上游进程生成授权地址、处理回调及令牌，桌面只校验登录地址、打开浏览器、轮询状态及读取模型。该通道[构造请求](https://github.com/yetone/magpie/blob/v0.1.7651/internal/provider/chatgpt_api.go#L778-L830)时沿用应用指令。目录可能[补入其他 GPT 型号](https://github.com/yetone/magpie/blob/v0.1.7651/internal/provider/chatgpt_api.go#L645-L663)，列出不保证有调用权限。
+- [关闭账号发现](https://github.com/yetone/magpie/blob/v0.1.7651/internal/provider/signin.go#L267-L271)也会阻止主动登录，因此单设 ChatGPT-1 配置，清空继承环境并隔离主目录，用 [MAGPIE_NO_KEYCHAIN](https://github.com/yetone/magpie/blob/v0.1.7651/internal/settings/accounts.go#L41-L52) 禁用系统凭据库。原有 Gateway-1 继续禁用账号发现。无需引入额外 OAuth 库或读取现有客户端凭据。
+
+- 复用 [Magpie v0.1.7651 官方 Windows x64 程序](https://github.com/yetone/magpie/releases/tag/v0.1.7651)及 [MIT 许可](https://github.com/yetone/magpie/blob/v0.1.7651/LICENSE)。使用上游 [独立网关与本机管理页](https://github.com/yetone/magpie/blob/v0.1.7651/internal/cli/web_cli.go#L226-L277)，保留账号管理、模型目录、路由组和按密钥限额。由工作台负责独立配置、回环地址、进程生命周期和发送确认。这样无需复制 Go 的内部实现或另外安装服务。
+- 参考 [配置目录](https://github.com/yetone/magpie/blob/v0.1.7651/internal/appdir/appdir.go#L265-L275)、[本机访问验证](https://github.com/yetone/magpie/blob/v0.1.7651/internal/gateway/localkey.go)和[网关限额](https://github.com/yetone/magpie/blob/v0.1.7651/internal/budget/budget.go)。工作台另设单窗口首页发送上限。模型调用次数和网关回执分开统计。
+- 查阅 [Microsoft Recognizers Text](https://github.com/microsoft/Recognizers-Text) 的中文日期提取及 MIT 许可。这里只保留日期原文和逐条待办，无需日历解析。沿用 .NET 正则，只对能逐段匹配的短文本提供本机整理。
+
+## 已接入的只读接口
+
+| 项目与许可 | 核对位置 | 使用边界 |
+| --- | --- | --- |
+| Agent Office · MIT | [codex_usage.py](https://github.com/kjwlegend/agent-office/blob/7e0d773468fc32e7f66fbf5bdb246858c63a3301/codex_usage.py) | 导入 `report --format json` 的分组行和合计，无需 Python 服务 |
+| ccusage · MIT | [Codex JSON](https://github.com/ccusage/ccusage/blob/cfc22251edab81172c27c128f41639394378f0d9/rust/adapters/codex/src/report/json.rs) | 导入 `ccusage codex daily --json`，与 Agent Office 逐日核对 |
+| CCAM 2.5.1 · MIT | [analytics](https://github.com/hoangsonww/Claude-Code-Agent-Monitor/blob/d0af34a68472921bd7e1689a67d2e2a1702800aa/server/routes/analytics.js) | 仅导入现有 `/api/analytics` 的 JSON，不读取完整数据库备份 |
+| CodeBurn 0.9.29 · MIT | [上游版本](https://github.com/getagentseal/codeburn/tree/2dac5e8a1f37cf90dcdb1bdacf9441045bc7b03b) | 导入或经确认运行 `report --provider codex --period today --format json` |
+| Token Harness 0.1.36 · Apache-2.0 | [上游版本](https://github.com/giuliastro/token-harness/tree/cfa97a0051853603a8e2e40da69f09f52befe393) | 导入或经确认运行 `metrics --since 7d --read-only --json` |
+
+前三种按已核对的输出格式和合成样本验证，后两种还使用了本机对应版本与合成目录。未对接远程账号。不同工具的消耗可能重合，禁止直接求和。ForkGauge 只接收必要字段，不复制这五个工具的实现。
+
+## alpha.7 模型直连
+
+- 实测环境为 Magpie 0.1.7651。核对同版本 [Codex 适配器](https://github.com/yetone/magpie/blob/v0.1.7651/internal/provider/account.go#L1494-L1498)和[请求构造](https://github.com/yetone/magpie/blob/v0.1.7651/internal/provider/codex_request.go#L554-L570)。普通聊天经此通道转发时可能带上基础指令。保留网关的身份与指令处理，优先减少可合并的重复调用。[词表映射](https://github.com/openai/tiktoken/blob/main/tiktoken/model.py)和[编码定义](https://github.com/openai/tiktoken/blob/main/tiktoken_ext/openai_public.py#L95-L120)仅供离线复核，未把词表或分词器加入便携包。
+
+- [Magpie 集成接口](https://github.com/yetone/magpie/blob/cf568b9dbca0a2e3d15e08983d6227859ddda800/docs/integrating.md)（MIT），同时核对 [网关限额实现](https://github.com/yetone/magpie/blob/cf568b9dbca0a2e3d15e08983d6227859ddda800/internal/gateway/key_limit.go)。沿用本机模型目录、路由组和限额，按请求隔离会话，不读取配置、日志或保存的密钥。
+- [OpenAI .NET 客户端](https://github.com/openai/openai-dotnet/blob/9a77d0bc990b2a6d0be78e6019fc8a896d3830a3/OpenAI/src/Custom/Chat/ChatClient.cs)（MIT）。只需模型目录与 Chat Completions 文本接口，沿用 .NET Framework 内置 HttpClient，保留无 NuGet 构建。原生 Codex 复用下述 CLI。
+
+## alpha.6 桌面操作
+
+- [RTK 0.49.0 日志命令](https://github.com/rtk-ai/rtk/blob/71ee8894753c3069f1d7170af8018e20cae2e998/src/cmds/system/log_cmd.rs)（[Apache-2.0 与版本](https://github.com/rtk-ai/rtk/blob/71ee8894753c3069f1d7170af8018e20cae2e998/Cargo.toml)）。参考重复计数、错误优先和结果变长时回退。上游会记录统计并归一化某些编号。这里需要原行号和准确区分不同错误码，因此仅在窗口内比较遮盖后的整行，不嵌入 Rust、不装钩子。
+- [OpenAI Codex CLI](https://github.com/openai/codex/blob/2c3aa99b28a441c46d5ccff3deb0e794d7cef93b/codex-rs/exec/src/cli.rs)（Apache-2.0）。直接调用用户已有的可执行文件，复用 [JSONL 事件](https://github.com/openai/codex/blob/2c3aa99b28a441c46d5ccff3deb0e794d7cef93b/sdk/typescript/src/events.ts)和[消息阶段](https://github.com/openai/codex/blob/2c3aa99b28a441c46d5ccff3deb0e794d7cef93b/sdk/typescript/src/items.ts)。本机 0.180.0-alpha.5.1 核对命令帮助和开关，离线模拟两个进程。采用先执行、再独立复核，每次另行确认，不分发 CLI 或替用户登录。其他版本若不支持参数，可复制任务并粘贴结果。
 
 ## 个人怎么选
 

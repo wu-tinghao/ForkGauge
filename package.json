@@ -1,6 +1,6 @@
 {
   "name": "forkgauge",
-  "version": "0.2.0-alpha.1",
+  "version": "0.2.0-alpha.12",
   "description": "Local evidence for deciding when to continue, compact, hand off or split coding work.",
   "private": true,
   "type": "module",
@@ -12,5 +12,6 @@
     "demo": "node cli.mjs demo",
     "bench": "node cli.mjs bench"
   },
-  "files": ["cli.mjs", "usage.mjs", "src", "examples", "docs", "README.zh-CN.md"]
+  "files": ["cli.mjs", "usage.mjs", "usage.test.mjs", "demo.mjs", "src", "desktop", "skills", "examples", "docs", "test", "vendor/gpt-tokenizer",
+    "README.md", "README.zh-CN.md"]
 }

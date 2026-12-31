@@ -22,6 +22,29 @@ The meter reconciles `token_usage_record` and `event_msg.token_count`. It never 
 
 The inspector supports a conservative subset of shell reads and recognizes structured exit data or a leading Codex process envelope. It compares exact UTF-8 output using in-memory fingerprints. Only complete, nonempty, equal successful read results count. Unrecognized tools, changed results, overlapping calls, incomplete result wrappers and task boundaries limit coverage. A reported long output is at least 8,192 visible bytes. A repeated failure needs three successive, identical, completed nonzero calls with the same result. An external edit, a hidden truncation or an unobserved result can change the interpretation. Large and repeated output findings may overlap. Never add them up as savings.
 
+## Draft a workflow from a session
+
+Run `node cli.mjs draft <session.jsonl> --json` in the project recorded in that file. The command accepts the same inclusive `--through N` boundary as `doctor`. The `forkgauge.draft/1` result contains observed counters separately from a reviewable `workflow`. A blocked draft has a reason and no workflow. Only complete, aligned turns with two reconciled sources qualify. The selected span must have no unassigned usage, ambiguous boundaries, aborted turns, compaction or observed delegation. The solver supports up to 48 tasks. Longer spans are never silently truncated.
+
+Each node initially represents one observed turn. Its synthetic name follows the turn number. Consecutive edges preserve order. Actual dependencies, files and necessary decisions still need review. The draft contains no task text, paths, identifiers from the log, commands or replies. The session viewer never dispatches the plan.
+
+For a run of single-request turns the draft treats the first input as entirely fresh. It then subtracts the preceding input plus output from the next input under an explicit full-retention assumption. This reproduces the original serial total when the assumption holds. A matching total cannot validate the assumption. Multiple requests in one turn, missing components, a window mismatch or a smaller input stop this derivation for the remaining turns. Output and elapsed milliseconds are historical quantities. An unrepresentable field stays null.
+
+Review the `missing` fields, resources, history and relationships. Supply the transfer limit and fees in tokens and milliseconds. Set `cache_weight` only if you have a defensible scenario. Extract the reviewed `workflow` object for `plan` or use the in-app editor. The existing compiler checks the document. The draft deliberately fails those checks before review.
+
+## Interpret advisory thresholds
+
+The defaults in [advisor.mjs](../src/advisor.mjs) are engineering heuristics. They were chosen to stage reminders with increasing input pressure. They have no measured link to a subscription, price or provider limit. The fill ratio divides the latest observed request input by the reported model window. It cannot measure the precise remaining context.
+
+| Condition | Effect |
+| --- | --- |
+| Fill at least 50% | Remind the user to record progress at a natural boundary in balanced mode. |
+| Fill at least 80% | Review a possible transition. Missing cache evidence withholds the choice. |
+| Fast mode below 90% | With cache data, allow the next check to finish before reconsidering. |
+| Session cached share at least 50% at review | Consider compaction if background remains shared. A lower share suggests considering handoff only for separable work. |
+
+These boundaries do not set the solver weight. Revisit them with matched workloads and accepted results, including rework and any loss of cache reuse. A subscription objective would need attributable debits, an explicit reset policy, competing use and a definition of a completed deliverable. Tokens alone cannot establish those quantities.
+
 ## Compute a schedule
 
 Start with [workflow.json](../examples/workflow.json), schema `forkgauge.flow/1`. All numeric inputs are nonnegative safe integers, subject to [validation](../src/graph.mjs). Use 1–48 tasks and at most 128 resources. Use short ASCII labels. The input explicitly sets each assumption.

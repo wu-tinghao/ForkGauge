@@ -1,0 +1,30 @@
+{
+  "daily": [
+    {
+      "date": "2025-01-02",
+      "inputTokens": 600,
+      "cacheReadTokens": 1200,
+      "cacheCreationTokens": 0,
+      "outputTokens": 200,
+      "reasoningOutputTokens": 0,
+      "totalTokens": 2000
+    },
+    {
+      "date": "2025-01-03",
+      "inputTokens": 250,
+      "cacheReadTokens": 350,
+      "cacheCreationTokens": 0,
+      "outputTokens": 100,
+      "reasoningOutputTokens": 0,
+      "totalTokens": 700
+    }
+  ],
+  "totals": {
+    "inputTokens": 850,
+    "cacheReadTokens": 1550,
+    "cacheCreationTokens": 0,
+    "outputTokens": 300,
+    "reasoningOutputTokens": 0,
+    "totalTokens": 2700
+  }
+}

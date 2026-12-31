@@ -2,3 +2,8 @@
 *.mjs text eol=lf
 *.json text eol=lf
 *.md text eol=lf
+*.cmd text eol=crlf
+*.ps1 text eol=lf
+*.txt text eol=crlf
+vendor/gpt-tokenizer/** -text
+desktop/Magpie-LICENSE.txt -text

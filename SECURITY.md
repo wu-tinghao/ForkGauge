@@ -1,7 +1,7 @@
 # Security reporting / 安全问题反馈
 
-Report suspected vulnerabilities or privacy issues privately through the repository owner's contact channel. If you already have access to this private preview, use the channel through which you received access. Describe the affected version, impact, and steps to reproduce with synthetic data. Please avoid posting security reports in issues.
+Use [GitHub private vulnerability reporting](https://github.com/wu-tinghao/ForkGauge/security/advisories/new) to share a suspected vulnerability or privacy issue with the maintainer. Sign in to GitHub and include the affected version, impact, and reproduction steps using synthetic data.
 
-安全或隐私问题请通过邀请你试用的渠道私下联系项目维护者。提供受影响版本、影响和合成复现步骤。请勿把密钥、授权链接、完整会话、原始用量报告或本机配置作为附件。
+请登录 GitHub，通过[私密漏洞报告入口](https://github.com/wu-tinghao/ForkGauge/security/advisories/new)联系维护者。报告时提供受影响版本、影响范围和合成复现步骤。请勿在公开 Issue 发安全报告，附件请移除密钥、授权链接、会话正文和本机配置。
 
-See [Privacy](docs/privacy.md) for what each mode reads, saves, and sends.
+[Privacy / 隐私说明](docs/privacy.md)

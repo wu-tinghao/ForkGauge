@@ -4,9 +4,9 @@
 
 ForkGauge 在本机体检 Codex 会话。它能标出重复读取、连续失败和超长工具输出，并附上可核查的日志行号和下一步建议。
 
-[下载 Windows 试用版](https://github.com/wu-tinghao/ForkGauge/releases/tag/v0.2.0-alpha.13) · [隐私说明](docs/privacy.md) · [MIT 许可](LICENSE) · [自动检查](https://github.com/wu-tinghao/ForkGauge/actions/workflows/checks.yml)
+**Windows x64** · [下载 ZIP](https://github.com/wu-tinghao/ForkGauge/releases/download/v0.2.0-alpha.13/ForkGauge-0.2.0-alpha.13-windows-x64.zip) · [SHA-256 校验文件](https://github.com/wu-tinghao/ForkGauge/releases/download/v0.2.0-alpha.13/ForkGauge-0.2.0-alpha.13-windows-x64.zip.sha256) · **EXE 未签名**
 
-![ForkGauge 桌面体检界面，用合成会话展示记录行号、用量构成和重复读取线索](docs/images/session-audit.png)
+[各平台下载](https://github.com/wu-tinghao/ForkGauge/releases/tag/v0.2.0-alpha.13) · [隐私说明](docs/privacy.md) · [MIT 许可](LICENSE) · [自动检查](https://github.com/wu-tinghao/ForkGauge/actions/workflows/checks.yml)
 
 ## 三步体验
 
@@ -20,7 +20,9 @@ node cli.mjs demo --zh
 
 示例会标出一次返回同样 2,200 字节的重复读取、连续三次失败，以及一次超长输出。报告同时列出对应行号，并将字节数和 Token 分开。可先体验，再决定是否查看自己的会话。
 
-**Windows x64 桌面体验**。同页下载 [试用 ZIP 和 SHA-256 校验文件](https://github.com/wu-tinghao/ForkGauge/releases/tag/v0.2.0-alpha.13)。使用 .NET Framework 4.8，完整解压并保留 EXE 旁的 `app` 文件夹。打开 `ForkGauge.exe` 后点 **试用示例 → 查看体检**。ForkGauge 的 EXE 暂未签名。可用 `Get-FileHash -Algorithm SHA256 <zip>` 核对下载，或按[构建说明](docs/packaging.md)自行构建。
+![ForkGauge 桌面体检界面，用合成会话展示记录行号、用量构成和重复读取线索](docs/images/session-audit.png)
+
+**Windows x64 桌面体验**。需要 .NET Framework 4.8。核对 ZIP 的 SHA-256 后完整解压，保留 EXE 旁的 `app` 文件夹，再打开 `ForkGauge.exe`，点 **试用示例 → 查看体检**。可在下载目录运行 `Get-FileHash -Algorithm SHA256 "ForkGauge-0.2.0-alpha.13-windows-x64.zip"`，将输出的哈希与校验文件中的值比较。[构建说明](docs/packaging.md)
 
 需要看真实项目时，点 **查找项目** 并勾选具体目录。项目监控按目录归属统计，折叠活动记录和归档副本。[查看多项目统计界面](docs/images/project-usage.png) · [项目统计口径](docs/project.md)
 

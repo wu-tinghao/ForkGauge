@@ -4,9 +4,9 @@
 
 ForkGauge audits Codex sessions locally. Find repeated reads, repeated failures and oversized tool outputs, then inspect the log lines behind each finding.
 
-[Try the Windows preview](https://github.com/wu-tinghao/ForkGauge/releases/tag/v0.2.0-alpha.13) · [Privacy](docs/privacy.md) · [MIT license](LICENSE) · [Checks](https://github.com/wu-tinghao/ForkGauge/actions/workflows/checks.yml)
+**Windows x64** · [Download ZIP](https://github.com/wu-tinghao/ForkGauge/releases/download/v0.2.0-alpha.13/ForkGauge-0.2.0-alpha.13-windows-x64.zip) · [SHA-256 checksum](https://github.com/wu-tinghao/ForkGauge/releases/download/v0.2.0-alpha.13/ForkGauge-0.2.0-alpha.13-windows-x64.zip.sha256) · **Unsigned EXE**
 
-![ForkGauge desktop audit showing evidence lines and Token breakdown for a synthetic Codex session](docs/images/session-audit.png)
+[All downloads](https://github.com/wu-tinghao/ForkGauge/releases/tag/v0.2.0-alpha.13) · [Privacy](docs/privacy.md) · [MIT license](LICENSE) · [Checks](https://github.com/wu-tinghao/ForkGauge/actions/workflows/checks.yml)
 
 ## Try it
 
@@ -20,7 +20,9 @@ node cli.mjs demo
 
 The demo runs locally. In the sample, the same read returns the same 2,200 bytes and ForkGauge reports the matching line numbers. It also flags three repeated failures and one oversized tool result. Byte counts are shown in bytes. The report keeps them separate from Token use.
 
-**Windows x64 desktop.** Download the [preview ZIP and SHA-256 file](https://github.com/wu-tinghao/ForkGauge/releases/tag/v0.2.0-alpha.13). With .NET Framework 4.8 available, extract the entire ZIP, keep `app` next to `ForkGauge.exe`, and open the EXE. Choose **试用示例** (Try demo), then **查看体检** (Inspect session). The ForkGauge EXE in this preview is unsigned. Compare the result of `Get-FileHash -Algorithm SHA256 <zip>` with the accompanying checksum. See [build instructions](docs/packaging.md) to build from source.
+![ForkGauge desktop audit showing evidence lines and Token breakdown for a synthetic Codex session](docs/images/session-audit.png)
+
+**Windows x64 desktop.** Requires .NET Framework 4.8. Verify the ZIP, then extract it completely and keep `app` next to `ForkGauge.exe`. Open the EXE, choose **试用示例** (Try demo), then **查看体检** (Inspect session). From the download folder, run `Get-FileHash -Algorithm SHA256 "ForkGauge-0.2.0-alpha.13-windows-x64.zip"` and compare the resulting hash with the checksum file. [Build instructions](docs/packaging.md).
 
 Once you are ready to inspect your own records, choose **查找项目** (Find projects) and authorize the specific folders you want. The [project monitor](docs/project.md) groups usage by project and folds duplicate records. [See the multi-project screenshot](docs/images/project-usage.png).
 

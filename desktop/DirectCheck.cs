@@ -135,12 +135,12 @@ namespace ForkGauge {
         }
         void VerifyConnectionEditing() {
             var measured = Meter("示例", "", new Data {
-                {"prompt_tokens", 3731}, {"completion_tokens", 100}, {"total_tokens", 3831},
+                {"prompt_tokens", 3800}, {"completion_tokens", 100}, {"total_tokens", 3900},
                 {"prompt_tokens_details", new Data {{"cached_tokens", 3300}}},
                 {"completion_tokens_details", new Data {{"reasoning_tokens", 10}}}
             }, false);
-            if (measured.FreshInput != 275 || measured.Reasoning != 10 || measured.Tokens != 3831 ||
-                !UsageParts(new[] { new Call { Answer = measured } }).Contains("未缓存输入 275"))
+            if (measured.FreshInput != 500 || measured.Reasoning != 10 || measured.Tokens != 3900 ||
+                !UsageParts(new[] { new Call { Answer = measured } }).Contains("未缓存输入 500"))
                 throw new Exception("Cached or reasoning tokens counted twice");
             foreach (var extra in new[] { "magpie_estimated", "magpie_deferred", "magpie_cache_unknown", "absent" }) {
                 var usage = new Data {{"prompt_tokens", 50}, {"completion_tokens", 3}};

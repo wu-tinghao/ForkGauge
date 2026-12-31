@@ -11,7 +11,7 @@ using System.Linq;
 
 namespace ForkGauge {
     partial class Desk {
-        void RenderPage(int index, string path, int width, int height) {
+        void RenderPage(int index, string path, int width, int height, string fixtureRoot = null) {
             ShowPage(index);
             surface.Measure(new Size(width, height));
             surface.Arrange(new Rect(0, 0, width, height));
@@ -19,7 +19,20 @@ namespace ForkGauge {
             if (scroll.ExtentWidth > scroll.ViewportWidth + 2) throw new Exception("Horizontal overflow");
             if (path == null) return;
             var target = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
-            target.Render(surface);
+            var labels = new Dictionary<TextBlock,string>();
+            try {
+                if (fixtureRoot != null) {
+                    foreach (var label in Descendants(surface).OfType<TextBlock>().Where(t => t.Text.Contains(fixtureRoot))) {
+                        labels.Add(label,label.Text);
+                        label.Text = label.Text.Replace(fixtureRoot,@"C:Demo");
+                    }
+                    surface.UpdateLayout();
+                }
+                target.Render(surface);
+            } finally {
+                foreach (var pair in labels) pair.Key.Text = pair.Value;
+                surface.UpdateLayout();
+            }
             var encoder = new PngBitmapEncoder();
             encoder.Frames.Add(BitmapFrame.Create(target));
             using (var stream = new FileStream(Path.Combine(path, "page" + index + ".png"), FileMode.CreateNew))
@@ -54,7 +67,7 @@ namespace ForkGauge {
             RenderPage(0, path, 1110, 770);
             ClickTest("查看体检");
             if (page != 1) throw new Exception("Navigation");
-            RenderPage(1, path, 1110, 850);
+            RenderPage(1, path, 1110, 1130);
             ClickTest("查看工作流草稿");
             RenderPage(1,null,880,535);
             if (!Seen("已核对轮次") || !flowText.Contains("\"prompt\": null") ||

@@ -7,3 +7,5 @@
 *.txt text eol=crlf
 vendor/gpt-tokenizer/** -text
 desktop/Magpie-LICENSE.txt -text
+
+*.png binary

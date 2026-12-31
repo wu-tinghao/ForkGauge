@@ -181,22 +181,27 @@ namespace ForkGauge {
             var layout = Stack(Ends(Type(Number(session, "provisional").HasValue ? "进行中观察值" : "Token 构成", 16, Ink, true), Tag(StatusText)),
                 Pad(Type(N(Observed), 28, Ink, true), 0, 6));
             var pieces = new[] { "fresh", "cached", "output" };
-            string[] colors = { "#15856D", "#80D1BC", "#526DB2" };
+            string[] colors = { "#167A66", "#8FCBBF", "#626CA6" };
             string[] text = { "未缓存输入", "已缓存输入", "输出" };
             if (Number(session, "total") > 0 && pieces.All(key => session[key] != null)) {
-                var strip = new Grid { Height = 12 };
-                var legend = new List<UIElement>();
+                var strip = new Grid { Height = 8 };
+                var metrics = new Grid();
                 for (int index = 0; index < pieces.Length; index++) {
                     var value = session[pieces[index]];
                     strip.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(Convert.ToDouble(value), GridUnitType.Star) });
                     var mark = Box(null, colors[index], 0, 2, null);
                     Grid.SetColumn(mark, index);
                     strip.Children.Add(mark);
-                    legend.Add(Row(Box(null, colors[index], 5, 4, null),
-                        Pad(Type(text[index] + "  " + N(value), 13, Sub), 8)));
+                    metrics.ColumnDefinitions.Add(new ColumnDefinition());
+                    var cell = new Border { Padding = new Thickness(index == 0 ? 0 : 10, 4, 6, 4),
+                        BorderBrush = Paint(Line), BorderThickness = new Thickness(index == 0 ? 0 : 1,0,0,0),
+                        Child = Stack(Row(Box(null, colors[index], 4, 3, null), Pad(Type(text[index], 12, Sub), 7)),
+                            Pad(Type(N(value), 20, Ink, true), 0, 3)) };
+                    Grid.SetColumn(cell, index);
+                    metrics.Children.Add(cell);
                 }
-                layout.Children.Add(Pad(strip, 0, 12, 0, 12));
-                layout.Children.Add(Columns(legend.ToArray()));
+                layout.Children.Add(metrics);
+                layout.Children.Add(Pad(strip, 0, 10, 0, 0));
             } else if (Number(session, "provisional").HasValue) layout.Children.Add(Type(VerifyHint(), 13, Sub));
             else layout.Children.Add(Type("输入 " + N(session["input"]) + "    输出 " + N(session["output"]) +
                 "    未知项以横线显示。", 13, Sub));

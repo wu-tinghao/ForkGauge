@@ -279,8 +279,8 @@ partial class CheckDirect {
         Expect("本次累计 0 Token");
         Snapshot("03-local-list");
         Click("验收通过");
-        Expect("3,740 Token");
-        Snapshot("03-receipt");
+        Expect("本次累计 0 Token");
+        Snapshot("03-local-accepted");
         Click("新任务");
         Click("分析示例");
         Click("自动处理");

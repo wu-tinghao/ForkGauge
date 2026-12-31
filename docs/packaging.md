@@ -4,7 +4,7 @@
 
 ## 统一版
 
-使用下方完整构建输入，执行 `pwsh -NoProfile -File scripts/package.ps1 -SideBySide -Batch alpha12`，再加 `-VerifyOnly` 核对。使用未占用的批次名。项目用量授权独立于模型连接。旧版分包保留作历史参照。
+使用下方完整构建输入，执行 `pwsh -NoProfile -File scripts/package.ps1 -SideBySide -Batch alpha13`，再加 `-VerifyOnly` 核对。使用未占用的批次名。项目用量授权独立于模型连接。旧版分包保留作历史参照。
 
 开箱脚本在新建的合成配置中核验多选授权、计时器自动切换、编辑中保护、手动固定、历史、活动与归档去重、同名项目隔离、未外发正文计数、重启恢复、不同启动目录、暂停和单独撤销。测试副本会生成文件，请将干净交付目录与测试目录分开。
 
@@ -21,7 +21,7 @@ pwsh -NoProfile -File scripts/package.ps1 -SourceOnly -Batch review
 pwsh -NoProfile -File scripts/package.ps1 -SourceOnly -Batch review -VerifyOnly
 ```
 
-源码包包含 CLI、桌面源码、测试、合成数据、文档和 Skill 预览。未附带运行时或编译产物。源码包仅供定向试用，ForkGauge 目前没有授予公开再分发许可。
+源码包包含 CLI、桌面源码、测试、合成数据、文档和 Skill 预览。未附带运行时或编译产物。ForkGauge 自有代码采用 [MIT](../LICENSE)。随包依赖保留各自许可。
 
 ## Windows x64 便携包
 

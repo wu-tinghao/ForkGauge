@@ -8,7 +8,7 @@ using System.Windows.Threading;
 
 namespace ForkGauge {
     partial class Desk {
-        void CheckPortfolio(string a,string b,string primary,string other,string screenshots) {
+        void CheckPortfolio(string a,string b,string primary,string other,string screenshots,string fixtureRoot) {
             Environment.SetEnvironmentVariable("CODEX_THREAD_ID",null);
             var serializer = new JavaScriptSerializer();
             var input = new Action<string>(file => File.AppendAllText(file,serializer.Serialize(new {
@@ -19,7 +19,7 @@ namespace ForkGauge {
             var capture = new Action<string,int>((folder,index)=>{
                 string dir = screenshots == null ? null : Path.Combine(screenshots,folder);
                 if (dir != null) Directory.CreateDirectory(dir);
-                RenderPage(index,dir,1110,810);
+                RenderPage(index,dir,1110,810,fixtureRoot);
                 RenderPage(index,null,880,535);
             });
             // Emulate an old single grant for B. A was revoked earlier and
@@ -221,9 +221,9 @@ namespace ForkGauge {
                 string snapshots = screenshots == null ? null : Path.Combine(screenshots,"project");
                 if (snapshots != null) Directory.CreateDirectory(snapshots);
                 NewDirect();
-                RenderPage(5,snapshots,1110,770);
+                RenderPage(5,snapshots,1110,770,root);
                 ClickTest("项目详情");
-                RenderPage(4,snapshots,1110,850);
+                RenderPage(4,snapshots,1110,850,root);
                 if (!Seen("折叠副本 1") || !Seen("独立报告") || !Seen("ccusage") || Seen("sensitive-fixture"))
                     throw new Exception("Project details");
                 RenderPage(4,null,880,535);
@@ -266,7 +266,7 @@ namespace ForkGauge {
                     Seen("本机处理 1 项") || Seen("850 Token") || Seen("独立报告    ·"))
                     throw new Exception("Revocation");
                 Console.WriteLine("Projects: opt-in, scope, 5 named reports, archive dedup, local savings, protected restart, pause, resume, foreign thread and revoke OK");
-                CheckPortfolio(a,b,Path.Combine(dir,name),other,screenshots);
+                CheckPortfolio(a,b,Path.Combine(dir,name),other,screenshots,root);
             } finally {
                 StopLive();
                 ReleaseGrant();

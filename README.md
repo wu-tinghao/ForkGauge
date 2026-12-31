@@ -2,27 +2,40 @@
 
 [简体中文](README.zh-CN.md) · [Reproduction protocol](docs/protocol.md) · [Related projects (中文)](docs/toolbox.md)
 
-ForkGauge checks Codex session usage across projects, flags repeated reads and reconciles duplicate records. Try the synthetic demo with Node.js 22+ from the repository root.
+ForkGauge audits Codex sessions locally. Find repeated reads, repeated failures and oversized tool outputs, then inspect the log lines behind each finding.
+
+[Try the Windows preview](https://github.com/wu-tinghao/ForkGauge/releases/tag/v0.2.0-alpha.13) · [Privacy](docs/privacy.md) · [MIT license](LICENSE) · [Checks](https://github.com/wu-tinghao/ForkGauge/actions/workflows/checks.yml)
+
+![ForkGauge desktop audit showing evidence lines and Token breakdown for a synthetic Codex session](docs/images/session-audit.png)
+
+## Try it
+
+**CLI on Windows, macOS or Linux.** With Git and Node.js 22 or newer installed, download the repository and run the synthetic demo. If you already downloaded the source ZIP, start with the last command from its extracted `ForkGauge` folder.
 
 ```sh
+git clone https://github.com/wu-tinghao/ForkGauge.git
+cd ForkGauge
 node cli.mjs demo
 ```
 
-The demo runs offline and shows three findings in a 5,220-token sample. Try [the workflow benchmark](docs/evidence.md) to compare strategies.
+The demo runs locally. In the sample, the same read returns the same 2,200 bytes and ForkGauge reports the matching line numbers. It also flags three repeated failures and one oversized tool result. Byte counts are shown in bytes. The report keeps them separate from Token use.
 
-[Usage examples](docs/overhead.md) · [Trial guide](docs/trial.md) · [Build instructions](docs/packaging.md)
+**Windows x64 desktop.** Download the [preview ZIP and SHA-256 file](https://github.com/wu-tinghao/ForkGauge/releases/tag/v0.2.0-alpha.13). With .NET Framework 4.8 available, extract the entire ZIP, keep `app` next to `ForkGauge.exe`, and open the EXE. Choose **试用示例** (Try demo), then **查看体检** (Inspect session). The ForkGauge EXE in this preview is unsigned. Compare the result of `Get-FileHash -Algorithm SHA256 <zip>` with the accompanying checksum. See [build instructions](docs/packaging.md) to build from source.
 
-**Start here** · ForkGauge 0.2.0-alpha.12 comes in one Windows x64 ZIP. Extract everything, keep the `app` folder beside `ForkGauge.exe`, and open the program. It bundles Node and a gateway. No gateway starts on launch. Running from source requires Node.js 22+.
+Once you are ready to inspect your own records, choose **查找项目** (Find projects) and authorize the specific folders you want. The [project monitor](docs/project.md) groups usage by project and folds duplicate records. [See the multi-project screenshot](docs/images/project-usage.png).
 
-Select **查找项目** (Find projects), check the full paths you want, then choose **授权所选项目** (Allow selected projects) once. The [project monitor](docs/project.md) restores the selection after restart. It follows the specified thread, launch folder or new user input within approved folders. Use **项目详情** to pin a folder, view history, add projects, pause or revoke. The monitor keeps protected numeric snapshots per folder and excludes conflicting receipts. It grants no model access. Report imports are optional.
+| Mode | Data boundary |
+| --- | --- |
+| Demo | Built-in synthetic data. No account or model needed. |
+| `doctor` | Reads the chosen session locally and prints findings with evidence lines. |
+| Project monitor | Checks local metadata, then reads matching sessions within approved projects. Grants and numeric history stay on the machine. |
+| Model connection | Optional. Review the receiver and text preview before confirming a send. The selected service can retain data under its own configuration. |
 
-**Enter a task and click “自动处理” (Process automatically).** Local rules handle Chinese to-do lists, ordered line transformations, frequency counts, log condensation and CSV or TSV conversion. These tasks work with the EXE alone. Keep the full folder for the bundled gateway, offline token estimates and session analysis.
+The [privacy guide](docs/privacy.md) covers storage, project revocation and provider sign-out. For feedback use [Issues](https://github.com/wu-tinghao/ForkGauge/issues) with synthetic inputs. For private reports see [SECURITY.md](SECURITY.md).
 
-Use “分项示例” for a mixed task. Local material stays out of the model preview, follow-up revisions and review. Separate requests are the default for independent model tasks. Sharing a single request requires the explicit first line “独立任务（允许合并）”. Compare the estimated text size with the service receipt after a confirmed submission. An estimate cannot establish billing or quota savings.
+## More tools
 
-The first time you need a model, choose “仅允许本机” (local only) or “允许本机和已有账号” (local and existing accounts). Use “更改权限” to change this choice for the current window. ForkGauge checks Ollama and LM Studio first. If allowed and needed, it checks existing ChatGPT authorization, the official Codex CLI’s default login and configured gateways, giving a remembered source priority. It never signs you in automatically or reuses browser cookies.
-
-ForkGauge stops at a preview. Check the recipient, model and full text before confirming. Sending may use quota or incur charges. To choose a model yourself, open “手动选模型” and “更多接入方式”. See the [trial guide (中文)](docs/trial.md), [desktop guide (中文)](docs/desktop.md) and [packaging notes](docs/packaging.md).
+The Windows desktop also provides local text cleanup, handoff drafts, and optional model routing. The CLI can plan and audit a workflow against explicit assumptions. See the [trial guide](docs/trial.md) and [desktop guide](docs/desktop.md) for these workflows.
 
 **When does a fresh thread cost more than continuing?** Give ForkGauge a small task graph and a range of assumptions about context reuse. It computes the points where the preferred schedule changes, shows the decisions a handoff must preserve, and can check paired results for counterexamples.
 
@@ -70,4 +83,4 @@ The demo is synthetic. Findings include source line numbers, counterexamples and
 
 `usage.mjs` retains the original JSON meter interface. Treat its output as private. The newer doctor omits identifiers, command text, file names, content, fingerprints and quota balances. Review even anonymous counts before sharing.
 
-See [the protocol](docs/protocol.md) for assumptions, schema limits, failure states and audit commands. This preview has no public release or redistribution license yet.
+See [the protocol](docs/protocol.md) for assumptions, schema limits, failure states and audit commands. ForkGauge uses the [MIT license](LICENSE).

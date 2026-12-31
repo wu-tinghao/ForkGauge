@@ -2,27 +2,40 @@
 
 [English](README.md) · [复算协议](docs/protocol.md) · [用量工具与实验索引](docs/toolbox.md)
 
-ForkGauge 按项目核对 Codex 会话的 Token 用量，定位重复读取、连续失败和超长输出。安装 Node.js 22+ 后，在仓库根目录用合成数据体验。
+ForkGauge 在本机体检 Codex 会话。它能标出重复读取、连续失败和超长工具输出，并附上可核查的日志行号和下一步建议。
+
+[下载 Windows 试用版](https://github.com/wu-tinghao/ForkGauge/releases/tag/v0.2.0-alpha.13) · [隐私说明](docs/privacy.md) · [MIT 许可](LICENSE) · [自动检查](https://github.com/wu-tinghao/ForkGauge/actions/workflows/checks.yml)
+
+![ForkGauge 桌面体检界面，用合成会话展示记录行号、用量构成和重复读取线索](docs/images/session-audit.png)
+
+## 三步体验
+
+**命令行（Windows、macOS、Linux）**。安装 Git 与 Node.js 22 或更新版本。已下载源码包时，在解压后的 `ForkGauge` 目录直接运行最后一条命令。
 
 ```sh
+git clone https://github.com/wu-tinghao/ForkGauge.git
+cd ForkGauge
 node cli.mjs demo --zh
 ```
 
-示例在本机运行，会标出 5,220 Token 合成会话中的三处线索。用[工作流基准](docs/evidence.md)可以复核策略比较结果。
+示例会标出一次返回同样 2,200 字节的重复读取、连续三次失败，以及一次超长输出。报告同时列出对应行号，并将字节数和 Token 分开。可先体验，再决定是否查看自己的会话。
 
-[用量计算示例](docs/overhead.md) · [试用指南](docs/trial.md) · [打包说明](docs/packaging.md)
+**Windows x64 桌面体验**。同页下载 [试用 ZIP 和 SHA-256 校验文件](https://github.com/wu-tinghao/ForkGauge/releases/tag/v0.2.0-alpha.13)。使用 .NET Framework 4.8，完整解压并保留 EXE 旁的 `app` 文件夹。打开 `ForkGauge.exe` 后点 **试用示例 → 查看体检**。ForkGauge 的 EXE 暂未签名。可用 `Get-FileHash -Algorithm SHA256 <zip>` 核对下载，或按[构建说明](docs/packaging.md)自行构建。
 
-**第一次使用**　alpha.12 只需一个 Windows x64 便携包。全部解压，保留 `app` 文件夹，双击 `ForkGauge.exe`。运行环境和网关已随包提供，启动时不开网关。只有源码时需要 Node.js 22+。
+需要看真实项目时，点 **查找项目** 并勾选具体目录。项目监控按目录归属统计，折叠活动记录和归档副本。[查看多项目统计界面](docs/images/project-usage.png) · [项目统计口径](docs/project.md)
 
-点 **查找项目**，勾选多个完整目录，点 **授权所选项目**。以后启动自动恢复，按指定线程、启动目录或新的用户输入切换统计。无需导入报告或登录模型。到 **项目详情** 查看各项目历史和本机节省，添加、固定、暂停或撤销项目。详见[项目范围与去重规则](docs/project.md)。
+| 操作 | 数据边界 |
+| --- | --- |
+| 试用示例 | 使用内置合成数据，本机运行，无需模型账号。 |
+| `doctor` | 在本机读取你指定的会话文件，输出线索和证据行号。 |
+| 项目监控 | 发现项目时读取会话头，授权后在本机分析匹配记录，授权和数值历史受当前 Windows 用户保护。 |
+| 模型连接 | 按需开启。发送前确认接收方和正文。所选服务可能按自己的策略保存数据。 |
 
-**写下任务和材料，点“自动处理”。** 待办、逐行清洗与统计、日志精简、CSV 和 TSV 转换都可以在本机完成。只带一个 EXE 也能处理这些任务。完整目录还提供内置网关、正文 Token 估算与对话分析。
+撤销项目、保存位置和供应商退出方式见[隐私说明](docs/privacy.md)。反馈请在 [Issues](https://github.com/wu-tinghao/ForkGauge/issues) 使用合成输入。安全问题见[私下反馈方式](SECURITY.md)。
 
-点“分项示例”可看哪些材料留在本机。需要模型的部分单独预览，默认隔离。只有在首行明确允许合并时，多项剩余材料才会一起发送。详见[试用指南](docs/trial.md)。
+## 其他工具
 
-首次需要模型时，选“仅允许本机”或“允许本机和已有账号”。权限只对当前窗口有效，可点“更改权限”。工作台先找本机模型，必要时按授权检查已有连接。找到候选就停在预览，核对接收方、模型和全文后再确认发送。使用账号可能消耗额度。
-
-想自己指定模型，点“手动选模型”，再看“更多接入方式”。详见[试用指南](docs/trial.md)、[桌面说明](docs/desktop.md)和[打包说明](docs/packaging.md)。
+桌面版还提供本机文本清洗、交接稿和可选模型分流。命令行可按明确假设比较工作流方案。参见[试用指南](docs/trial.md)和[桌面说明](docs/desktop.md)。
 
 **同一件工作，什么时候值得开新会话？** 先用实际记录定位可核查的问题，再用任务依赖和一组明确假设比较做法。若某个假设改变就会推翻结论，报告会告诉你临界点。
 
@@ -72,4 +85,4 @@ node "/path/to/forkgauge/cli.mjs" compare "/path/to/reference.jsonl" "/path/to/c
 
 参考 [复算协议](docs/protocol.md) 和 [任务图](examples/workflow.json)。使用匿名短标签描述资源和任务。`decision` 表示切换时必须传递的决定，`file` 表示允许从本地重新取得的资料。`time` 是自定义统一时间单位。只有确认脚本能满足同样验收条件时，才填写 `local` 的审查开销。
 
-`plan` 只给建议，没有实际派工和压缩功能。`replay` 仅检查导入记录的一致性，无法独立核实用户填报是否真实。预览版尚未对外发布或授予再分发许可。
+`plan` 只给建议，没有实际派工和压缩功能。`replay` 仅检查导入记录的一致性，无法独立核实用户填报是否真实。ForkGauge 采用 [MIT 许可](LICENSE)。

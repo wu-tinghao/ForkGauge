@@ -245,15 +245,6 @@ namespace ForkGauge {
                 "CSV转JSON\na,b\n1,2\n\n2,3", "CSV转JSON并总结\na,b\n1,2", "提取错误和警告行\nok 1 - failed sample" };
             foreach (string item in negative)
                 if (RuleResult(item,out note) != null) throw new Exception("Partial transformation: " + item.Split('\n')[0]);
-            foreach (string sampleText in new[] { SampleTask, SampleTaskB, CombinedSample.Replace("\n","\r\n") }) {
-                var sampleWork = new Work { Local=true, Task=sampleText, Result=RuleResult(sampleText,out note) };
-                if (SampleComparison(sampleWork) != "") throw new Exception("Premature comparison");
-                sampleWork.Accepted = true;
-                if (!SampleComparison(sampleWork).Contains(sampleText == SampleTask ? "3,740" :
-                    sampleText == SampleTaskB ? "3,720" : "3,800")) throw new Exception("Offline receipt");
-                sampleWork.Result += "额外文字";
-                if (SampleComparison(sampleWork) != "") throw new Exception("Changed local answer matched receipt");
-            }
             Console.WriteLine("Offline text: {0} exact outputs and {1} negative cases OK",cases.Count,negative.Length);
         }
         void VerifyBatch(string path) {
@@ -632,18 +623,13 @@ namespace ForkGauge {
             DirectRender();
             ClickTest("确认发送一次");
             DirectRender();
-            if (SampleComparison(work) != "" || FixtureGateway.requests.Count != 1 || work.Total != 100)
-                throw new Exception("Unaccepted sample or missing simulated usage");
+            if (FixtureGateway.requests.Count != 1 || work.Total != 100)
+                throw new Exception("Missing service receipt for the sample text");
             ClickTest("验收通过");
             DirectRender();
-            if (!SampleComparison(work).Contains("3,600 → 33") || !SampleComparison(work).Contains("减少 3,600") ||
-                !SampleComparison(work).Contains("449 → 65")) throw new Exception("Sample math");
-            var completed = work.Calls.Single();
-            completed.Answer.Model = "other";
-            if (SampleComparison(work) != "") throw new Exception("Mismatched model compared");
-            completed.Answer.Model = "gpt-5.6-luna";
-            completed.Answer.Tokens = null;
-            if (SampleComparison(work) != "") throw new Exception("Missing usage compared");
+            if (!work.Accepted || !Seen("本次累计 100 Token") || Seen("合成基准") ||
+                Seen("模拟对照") || Seen("减少 ") || Seen("3,600"))
+                throw new Exception("An accepted service receipt displayed a synthetic comparison");
             FixtureGateway.requests.Clear();
             FixtureGateway.variant = "";
             ResetManualTest();

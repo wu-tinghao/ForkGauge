@@ -16,7 +16,7 @@ using Data = System.Collections.Generic.Dictionary<string,object>;
 
 [assembly: AssemblyTitle("ForkGauge")]
 [assembly: AssemblyVersion("0.2.0.12")]
-[assembly: AssemblyInformationalVersion("0.2.0-alpha.12")]
+[assembly: AssemblyInformationalVersion("0.2.0-alpha.13")]
 
 namespace ForkGauge {
     partial class Desk : Window {
@@ -333,34 +333,35 @@ namespace ForkGauge {
             var rail = new DockPanel();
             var logo = new System.Windows.Shapes.Path {
                 Data = Geometry.Parse("M 3 4 L 3 10 Q 3 16 10 16 L 15 16 M 27 4 L 27 10 Q 27 16 20 16 L 15 16 L 15 28 M 11 5 L 15 9 L 19 5"),
-                Stroke = Paint(Mint), StrokeThickness = 3, StrokeLineJoin = PenLineJoin.Round,
+                Stroke = Paint(Green), StrokeThickness = 3, StrokeLineJoin = PenLineJoin.Round,
                 StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, Width = 30, Height = 32 };
-            var top = Pad(Row(logo, Pad(Type("ForkGauge", 20, White, true), 10)), 6, 12, 0, 20);
+            var top = Pad(Row(logo, Pad(Type("ForkGauge", 19, Ink, true), 10)), 6, 12, 0, 20);
             DockPanel.SetDock(top, Dock.Top);
             rail.Children.Add(top);
-            var foot = Pad(Stack(Row(Symbol("\uE72E", Mint, 14), Pad(Type("本机优先", 13, White), 9)),
-                Pad(Type("发送前逐次确认", 12, "#ADC6C6"), 0, 7)), 10, 0, 0, 6);
+            var foot = Pad(Stack(Row(Symbol("\uE72E", Green, 14), Pad(Type("本机优先", 13, Ink), 9)),
+                Pad(Type("发送前逐次确认", 12, Muted), 0, 7)), 10, 0, 0, 6);
             DockPanel.SetDock(foot, Dock.Bottom);
             rail.Children.Add(foot);
             var nav = Stack();
             foreach (int index in new List<int> { 5, 1, 6, 7, 8, 0, 2, 3, 4 }) {
                 if (compactInstall && index < 5 && index != 2) continue;
                 if (index == 0) {
-                    nav.Children.Add(Pad(Type("用量与决策", 12, "#95B2B6", true), 12, 14, 0, 6));
+                    nav.Children.Add(Pad(Type("用量与决策", 12, Muted, true), 12, 14, 0, 6));
                     if (session == null && !SnapshotsOnly) continue;
                 }
                 int target = index;
-                var link = ButtonFor(Pages[index], () => Navigate(target), page == index ? "#23524F" : Navy,
-                    page == index ? Mint : "#C7D9DB", Icons[index]);
+                var link = ButtonFor(Pages[index], () => Navigate(target), page == index ? White : RailFill,
+                    page == index ? Green : Sub, Icons[index], page == index);
                 link.HorizontalContentAlignment = HorizontalAlignment.Left;
                 link.HorizontalAlignment = HorizontalAlignment.Stretch;
-                link.Padding = new Thickness(14, 9, 12, 9);
+                link.Padding = new Thickness(12, 7, 10, 7);
                 nav.Children.Add(Pad(link, 0, 0, 0, 2));
             }
             rail.Children.Add(nav);
-            return Box(rail, Navy, 16, 0, null);
+            return new Border { Background = Paint(RailFill), Padding = new Thickness(12),
+                BorderBrush = Paint(Line), BorderThickness = new Thickness(0,0,1,0), Child = rail };
         }
-        void Add(FrameworkElement item) { body.Children.Add(Pad(item, 0, 0, 0, 16)); }
+        void Add(FrameworkElement item) { body.Children.Add(Pad(item, 0, 0, 0, 12)); }
 
         void Draw() {
             projectHeadline = projectSavings = projectDetails = projectStatus = null;
@@ -373,7 +374,7 @@ namespace ForkGauge {
             var sidebar = Rail();
             sidebar.IsEnabled = worker == null && directJob == null;
             surface.Children.Add(sidebar);
-            var content = new DockPanel { Margin = new Thickness(28, 20, 24, 8) };
+            var content = new DockPanel { Margin = new Thickness(24, 16, 20, 8) };
             Grid.SetColumn(content, 1);
             surface.Children.Add(content);
             var controls = page >= 5 || compactInstall ? Row() : Row(

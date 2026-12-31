@@ -30,9 +30,9 @@ namespace ForkGauge {
     }
 
     partial class Desk {
-        const string Ink = "#162F34", Sub = "#556D73", Muted = "#667E84", Green = "#08755D",
-            Sea = "#DDF5EA", Wash = "#F4F7F7", Line = "#DFE7E7", White = "#FFFFFF",
-            Warn = "#995313", Pale = "#FFF0D9", Navy = "#112E33", Mint = "#9AEDD0";
+        const string Ink = "#18272D", Sub = "#4D5D65", Muted = "#586870", Green = "#116B58",
+            Sea = "#E2F1EB", Wash = "#F2F4F6", Line = "#DDE3E8", White = "#FFFFFF",
+            Warn = "#995313", Pale = "#FFF0D9", Navy = "#112E33", Mint = "#9AEDD0", RailFill = "#E9EDF1";
         static readonly FontFamily Face = new FontFamily("Segoe UI, Microsoft YaHei UI");
         static readonly ControlTemplate ButtonSkin = (ControlTemplate)XamlReader.Parse(
             @"<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'
@@ -73,7 +73,7 @@ namespace ForkGauge {
             element.Margin = new Thickness(left, top, right, bottom);
             return element;
         }
-        static Border Box(UIElement content, string fill = White, double padding = 18, double corner = 13, string stroke = Line) {
+        static Border Box(UIElement content, string fill = White, double padding = 16, double corner = 10, string stroke = Line) {
             return new Border { Background = Paint(fill), Padding = new Thickness(padding), CornerRadius = new CornerRadius(corner),
                 BorderThickness = new Thickness(stroke == null ? 0 : 1), BorderBrush = stroke == null ? null : Paint(stroke),
                 Child = content };
@@ -88,7 +88,7 @@ namespace ForkGauge {
         static Grid Columns(params UIElement[] items) {
             var panel = new Grid();
             foreach (var item in items) {
-                if (panel.Children.Count > 0) panel.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(14) });
+                if (panel.Children.Count > 0) panel.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(10) });
                 panel.ColumnDefinitions.Add(new ColumnDefinition());
                 Grid.SetColumn(item, panel.ColumnDefinitions.Count - 1);
                 panel.Children.Add(item);
@@ -120,7 +120,7 @@ namespace ForkGauge {
         }
         static Button Secondary(string title, Action action) { return ButtonFor(title, action, White, Green, null, true); }
         static FrameworkElement Section(string title, string description) {
-            return Pad(Stack(Type(title, 17, Ink, true), Pad(Type(description, 13, Sub), 0, 4)), 0, 0, 0, 13);
+            return Pad(Stack(Type(title, 17, Ink, true), Pad(Type(description, 13, Sub), 0, 4)), 0, 0, 0, 11);
         }
         static Border Metric(string caption, string value, string hint, string glyph) {
             return Box(Stack(Ends(Type(caption, 13, Sub), Symbol(glyph, Green, 17)),

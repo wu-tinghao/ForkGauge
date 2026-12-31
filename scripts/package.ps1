@@ -36,10 +36,10 @@ $engine = @(
     'src/live.mjs','src/project.mjs','src/project-sources.mjs','src/replay.mjs','src/solver.mjs','src/validate.mjs','src/workbench.mjs',
     'examples/agent-office.json','examples/ccam.json','examples/ccusage.json','examples/codeburn.json',
     'examples/token-harness.json','examples/paired.json','examples/workflow.json',
-    'docs/desktop.md','docs/project.md','docs/trial.md','docs/toolbox.md','docs/overhead.md'
+    'docs/desktop.md','docs/project.md','docs/trial.md','docs/toolbox.md','docs/overhead.md','docs/privacy.md'
 ) + @($meterManifest) + @($meter.Keys | ForEach-Object { "$meterFolder/$_" })
 $source = $engine + @(
-    '.gitignore','.gitattributes','package.json','README.md','README.zh-CN.md','cli.mjs','demo.mjs',
+    '.gitignore','.gitattributes','package.json','README.md','README.zh-CN.md','LICENSE','SECURITY.md','docs/images/session-audit.png','docs/images/project-usage.png','cli.mjs','demo.mjs',
     'usage.test.mjs','src/benchmark.mjs','src/oracle.mjs','src/plan-view.mjs','src/workloads.mjs',
     'desktop/build.cmd','desktop/app.manifest','desktop/Desk.cs','desktop/Decisions.cs','desktop/Overview.cs',
     'desktop/Preview.cs','desktop/Style.cs','desktop/Tracking.cs','desktop/Project.cs','desktop/ProjectStore.cs','desktop/ProjectCheck.cs','desktop/Tasks.cs','desktop/Agents.cs','desktop/START.txt',
@@ -124,6 +124,11 @@ function Add-DistributionFile($Manifest, [string]$Name, [string]$FilePath) {
         if ([Diagnostics.FileVersionInfo]::GetVersionInfo($FilePath).ProductVersion -ne $version) {
             throw 'Desktop and package versions differ'
         }
+    } elseif ($Name -in @('docs/images/session-audit.png','docs/images/project-usage.png')) {
+        $png = [IO.File]::ReadAllBytes($FilePath)
+        if ($png.Length -lt 24 -or [Convert]::ToHexString($png,0,8) -ne '89504E470D0A1A0A') {
+            throw "Expected a PNG screenshot ($Name)"
+        }
     } else {
         Assert-PrivateDataAbsent $Name ([IO.File]::ReadAllText($FilePath, [Text.UTF8Encoding]::new($false,$true)))
     }
@@ -204,6 +209,7 @@ foreach ($file in $source) {
 if (!$SourceOnly) {
     $release = $archives[$portable]
     Add-DistributionFile $release 'ForkGauge.exe' (Join-Path $root $executable)
+    Add-DistributionFile $release 'LICENSE' (Join-Path $root 'LICENSE')
     $start = 'desktop/START.txt'
     Add-DistributionFile $release '使用说明.txt' (Join-Path $root $start)
     foreach ($file in $engine) {

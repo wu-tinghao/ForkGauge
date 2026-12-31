@@ -11,7 +11,7 @@ using Data = System.Collections.Generic.Dictionary<string,object>;
 
 namespace ForkGauge {
     partial class Desk {
-        const string WindowTitle = "ForkGauge   /   0.2.0-alpha.12";
+        const string WindowTitle = "ForkGauge   /   0.2.0-alpha.13";
         Data recent;
         object draftRequest;
         string logInput = "", logResult = "", logSummary = "", notes = "", handoffResult = "", handoffContext = "";

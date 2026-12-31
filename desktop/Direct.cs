@@ -15,7 +15,7 @@ namespace ForkGauge {
         sealed class Call {
             public string Role, Model, Prompt, Error, OriginalModel, ApprovalKey;
             public ModelAnswer Answer;
-            public bool SameSample, Dispatched, MeterFinished;
+            public bool Dispatched, MeterFinished;
             public int SentLength;
             public long? BodyTokens, OriginalTokens;
             public long Elapsed;
@@ -543,8 +543,6 @@ namespace ForkGauge {
         async Task SendCall(Call call, CancellationToken cancel) {
             var watch = Stopwatch.StartNew();
             call.SentLength = call.Prompt.Length;
-            call.SameSample = ViaMagpie(provider) && call.Model == ChatPrefix + SampleModel &&
-                call.Prompt == ShortIntro + "\n\n" + SampleTask;
             try {
                 Action dispatch = () => call.Dispatched = true;
                 if (provider == Provider.Codex) {
@@ -667,8 +665,6 @@ namespace ForkGauge {
             }
             ShowTextChoices();
             ShowAnswerPreview();
-            if (ViaMagpie(provider) && pendingCalls.Any(c => c.Model == "codex/" + SampleModel))
-                Add(Note("模拟示例的服务输入比正文估算多 3,600 Token，含已缓存输入。仅供参考，本次用量尚未知。"));
             Add(Box(Stack(Section("确认要发送的内容", destination),
                 Type(provider == Provider.Codex ? "本机程序  " + pendingNative + "\n使用默认登录，忽略自定义网关，CLI 会附带系统指令和环境信息。" :
                     chat ? "通过本机独立登录发送给 OpenAI。仅发送本次文字，不附带历史或工具。" :
@@ -744,34 +740,6 @@ namespace ForkGauge {
             RefreshDirect();
         }
         static string Seconds(long ms) { return N(ms / 1000.0) + " 秒"; }
-        // Historical alpha.7 sample A, not a general estimate for Codex.
-        // Compare actual receipts only, after checking the exact wire text,
-        // requested and reported model, a single submission and acceptance.
-        static string SampleComparison(Work entry) {
-            if (entry.Accepted && entry.Local && !entry.Incomplete && entry.Calls.Count == 0 && entry.Task != null) {
-                string exact = entry.Task.Replace("\r\n","\n").Replace('\r','\n');
-                if (exact == CombinedSample && entry.Result == "甲\n小林　周五交初稿\n待定　周六检查格式\n乙\n小周　周二交清单\n待定　周三核对数量")
-                    return "模拟对照  ·  本机规则 0 Token。模拟请求分开发送两次共 7,420 Token，合并一次 3,800 Token。两种参照有重叠，不能相加或换算账单。";
-                if (exact == SampleTaskB && entry.Result == "小周　周二交清单\n待定　周三核对数量")
-                    return "模拟对照  ·  本机规则 0 Token。模拟请求单次 3,720 Token，含缓存输入 3,300。仅适用于这条示例。";
-            }
-            if (entry.Accepted && entry.Local && !entry.Incomplete && entry.Calls.Count == 0 &&
-                entry.Task == SampleTask && entry.Result == "小林　周五交初稿\n待定　周六检查格式")
-                return "模拟对照  ·  本机规则 0 Token。模拟样本使用 " + SampleModel +
-                    " 的示例总量为 3,740 Token（含缓存输入 3,300）。仅此示例可对比，不能换算成账单节省。";
-            if (!entry.Accepted || entry.Incomplete || entry.Calls.Count != 1) return "";
-            var call = entry.Calls[0];
-            var answer = call.Answer;
-            if (!call.SameSample || answer == null || ModelLabel(answer.Model) != SampleModel ||
-                !answer.Tokens.HasValue || !answer.Input.HasValue || !answer.Output.HasValue || answer.Input < 49) return "";
-            long extra = answer.Input.Value - 49, delta = 3700 - answer.Tokens.Value;
-            return "与合成基准对比  ·  " + SampleModel +
-                "\n输入 " + N(3649) + " → " + N(answer.Input) + "，扣除正文估算 49 后，额外输入约 " + N(3600) + " → " + N(extra) +
-                "。未缓存输入 " + N(449) + " → " + N(answer.FreshInput) + "。" +
-                "\n总量 " + N(3700) + " → " + N(answer.Tokens) + " Token，" + (delta == 0 ? "持平" :
-                    (delta > 0 ? "减少 " : "增加 ") + N(Math.Abs(delta)) + "（" + N(Math.Abs(delta) * 100.0 / 3700) + "%）") +
-                "。基准为模拟值，缓存和输出会波动，不能推算账单。";
-        }
         void WorkResult() {
             if (work.Reopened) { ShowReopened(); return; }
             string reason = work.Incomplete ? "上次请求未完整交付" : work.Accepted ? "已验收" : work.PendingReview ? "初稿已完成" :
@@ -808,8 +776,6 @@ namespace ForkGauge {
                 header.Children.Add(Type(hasResult ? "下方保留已取得的部分结果或上一版，未计为通过。" : "没有取得完整回复，未自动重试。", 13, Sub));
             }
             Add(Box(header));
-            string sample = SampleComparison(work);
-            if (sample != "") Add(Note(sample));
             if (hasResult) {
                 var result = Stack(Editor("执行结果", work.Result, 215, 0));
                 var buttons = Row(CopyButton("复制结果", () => work.Result));

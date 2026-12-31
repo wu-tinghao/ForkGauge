@@ -6,6 +6,11 @@
 !/README.zh-CN.md
 !/CONTRIBUTING.md
 !/SECURITY.md
+!/.github/
+!/.github/workflows/
+!/.github/workflows/checks.yml
+!/.github/ISSUE_TEMPLATE/
+!/.github/ISSUE_TEMPLATE/feedback.md
 !/package.json
 !/cli.mjs
 !/usage.mjs
@@ -25,6 +30,9 @@
 !/examples/*.json
 !/docs/
 !/docs/*.md
+!/docs/images/
+!/docs/images/session-audit.png
+!/docs/images/project-usage.png
 !/skills/
 !/skills/forkgauge/
 !/skills/forkgauge/SKILL.md
